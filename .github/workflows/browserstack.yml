@@ -61,7 +61,22 @@ jobs:
           EOF
 
       - name: Run Android tests on BrowserStack
-        run: mvn -B clean test -Dexecution=cloud
+        run: |
+          for attempt in 1 2 3; do
+            echo "Maven execution attempt $attempt"
+          
+            if mvn -B clean test -Dexecution=cloud; then
+              exit 0
+            fi
+          
+            if [ "$attempt" -lt 3 ]; then
+              echo "Maven failed. Retrying in 30 seconds..."
+              sleep 30
+            fi
+          done
+          
+          echo "Maven failed after 3 attempts."
+          exit 1
 
       - name: Upload test reports
         if: always()
